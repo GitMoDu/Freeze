@@ -1,0 +1,6 @@
+# Visual Studio and Visual Micro generated files
+.vs/
+__vm/
+bin/
+*.vcxproj.user
+*.vcxproj
