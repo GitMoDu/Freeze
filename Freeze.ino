@@ -8,10 +8,6 @@
 #define USE_MOCK_TEMPERATURE 0 // Set to 1 to use mock sensor readings.
 #endif
 
-#ifndef USE_MOCK_BATTERY
-#define USE_MOCK_BATTERY 1 // Set to 0 when supplying real battery readings.
-#endif
-
 //#define USE_DYNAMIC_FRAME_BUFFER // Enable dynamic allocation of framebuffer.
 
 #if !defined(ARDUINO_ARCH_AVR)
@@ -25,6 +21,7 @@
 //#define INTEGERGLASS_PERFORMANCE_LOG_DETAIL // Enable detailed performance logging for INTEGERGLASS engine.
 
 #define _TASK_OO_CALLBACKS
+#define _TASK_SLEEP_ON_IDLE_RUN
 #include <TScheduler.hpp>
 
 // INTEGERGLASS display engine and modules.
@@ -35,6 +32,14 @@
 #include "DisplayConfiguration.h"
 #include "ProjectConstants.h"
 #include "Backlight.h"
+
+#ifndef USE_MOCK_BATTERY
+#if FREEZE_BOARD == FREEZE_BOARD_XIAO_ESP32C3
+#define USE_MOCK_BATTERY 0
+#else
+#define USE_MOCK_BATTERY 1
+#endif
+#endif
 
 #if USE_MOCK_TEMPERATURE
 #include "Tasks/MockTemperatureTask.h"
@@ -211,13 +216,26 @@ void setup()
 
 	if (!Backlight::Start()) halt();
 
-	// Initialize display communications.
-	//DisplayInterface.begin();
-
-	// Set I2C max clock speed for AVR platforms.
-#if defined(ARDUINO_ARCH_AVR)
-	Wire.setClock(Device::DisplayI2cClockHz);
+#if FREEZE_BOARD == FREEZE_BOARD_XIAO_ESP32C3
+	if (!DisplayInterface.begin(Device::Pins::DisplaySda, Device::Pins::DisplayScl))
+	{
+#if defined(SERIAL_LOG)
+		Serial.println(F("Display I2C initialization failed."));
 #endif
+		halt();
+	}
+#else
+	DisplayInterface.begin();
+	DisplayInterface.setClock(400000);
+#endif
+	DisplayInterface.beginTransmission(SH1106::I2CAddress);
+	if (DisplayInterface.endTransmission() != 0)
+	{
+#if defined(SERIAL_LOG)
+		Serial.println(F("Display not found on I2C bus."));
+#endif
+		halt();
+	}
 
 	// Optional callback for RTOS driver variants.
 	DisplayEngine.SetBufferTaskCallback(BufferTaskCallback);

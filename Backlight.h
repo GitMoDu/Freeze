@@ -25,8 +25,7 @@ namespace Backlight
 #if defined(ARDUINO_ARCH_STM32F1)
 		const uint8_t pin = Device::Pins::Backlight;
 		if (pin >= BOARD_NR_GPIO_PINS || PIN_MAP[pin].timer_device == nullptr || PIN_MAP[pin].timer_channel == 0
-			|| pin == Device::Pins::TemperatureData || pin == DisplayConfig::CS || pin == DisplayConfig::DC
-			|| pin == DisplayConfig::RESET || pin == BOARD_SPI1_MOSI_PIN || pin == BOARD_SPI1_MISO_PIN || pin == BOARD_SPI1_SCK_PIN)
+			|| pin == Device::Pins::TemperatureData || pin == Device::Pins::DisplaySda || pin == Device::Pins::DisplayScl)
 		{
 #if defined(SERIAL_LOG)
 			Serial.println(F("Backlight PWM pin invalid or in use."));

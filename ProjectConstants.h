@@ -11,9 +11,14 @@ namespace ProjectConstants
 	static constexpr uint32_t TemperatureLogPeriod = 3000;
 	static constexpr uint32_t MockTemperatureSamplingPeriod = 500;
 	static constexpr uint32_t BatterySamplingPeriod = 2000;
-	static constexpr uint32_t DisplayPeriod = 50000;
+	static constexpr uint32_t DisplayPeriod = 40000;
 
-	static constexpr uint8_t BacklightDutyPercent = 3;
+	// Approximate single-cell Li-ion indicator endpoints, not protection thresholds.
+	static constexpr uint32_t BatteryEmptyMillivolts = 3000;
+	static constexpr uint32_t BatteryFullMillivolts = 4200;
+	static_assert(BatteryEmptyMillivolts < BatteryFullMillivolts, "Battery voltage range must be increasing.");
+
+	static constexpr uint8_t BacklightDutyPercent = 5;
 	static_assert(BacklightDutyPercent <= 100, "Backlight duty must be between 0 and 100 percent.");
 	static constexpr uint32_t BacklightPwmFrequencyHz = 80000;
 

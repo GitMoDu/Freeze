@@ -15,7 +15,7 @@ class TemperatureTask : public TS::Task
 {
 private:
 	using PublishCallback = bool (*)(int16_t);
-	using TemperatureBusError = Inertia::Drivers::HardwareInterface::OneWire::Error;
+	using TemperatureBusError = Inertia::Components::HardwareInterface::OneWire::Error;
 	using TemperatureStatus = Inertia::Components::HardwareInterface::OneWire::Status;
 	using TemperatureError = Inertia::Drivers::Temperature::Ds18b20::Error;
 	Device::Temperature::Bus& Bus;
